@@ -1,29 +1,45 @@
 import React from 'react';
-import Header from './components/layout/Header';
-import HomePage from './pages/HomePage';
-import { useTheme } from './hooks/useTheme';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BookProvider } from './context/BookContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { FilterProvider } from './context/FilterContext';
+import { AuthProvider } from './context/AuthContext';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import ModifyPage from './pages/ModifyPage';
+import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
-/**
- * Composant principal de l'application
- * @returns {JSX.Element} Composant App
- */
 function App() {
-  const { theme, themeConfig } = useTheme();
-
-  // Appliquer le thème au body
-  React.useEffect(() => {
-    document.body.style.backgroundColor = themeConfig.background;
-    document.body.style.color = themeConfig.text;
-  }, [themeConfig]);
-
   return (
-    <div className="app" data-theme={theme}>
-      <Header />
-      <main className="app__main">
-        <HomePage />
-      </main>
-    </div>
+    <AuthProvider>
+      <ThemeProvider>
+        <BookProvider>
+          <FilterProvider>
+            <Router>
+              <div className="app">
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/dashboard" element={
+                    <ProtectedRoute>
+                      <DashboardPage />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/modify/:bookId" element={
+                    <ProtectedRoute>
+                      <ModifyPage />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                </Routes>
+              </div>
+            </Router>
+          </FilterProvider>
+        </BookProvider>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 
